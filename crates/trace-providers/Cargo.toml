@@ -1,0 +1,11 @@
+[package]
+name = "trace-providers"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+trace-core = { path = "../trace-core" }

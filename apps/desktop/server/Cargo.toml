@@ -1,0 +1,31 @@
+[package]
+name = "trace-app"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Trace desktop local HTTP + WebSocket server (Electron shell transport)"
+
+[lib]
+name = "trace_app_lib"
+crate-type = ["rlib"]
+
+[[bin]]
+name = "trace-app"
+path = "src/main.rs"
+
+[dependencies]
+axum = { version = "0.8", features = ["ws"] }
+futures-util = "0.3"
+parking_lot.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio = { workspace = true, features = ["io-std"] }
+tokio-util.workspace = true
+tower-http = { version = "0.6", features = ["cors"] }
+trace-core = { path = "../../../crates/trace-core" }
+trace-engine = { path = "../../../crates/trace-engine" }
+trace-providers = { path = "../../../crates/trace-providers" }
+trace-report = { path = "../../../crates/trace-report" }
+trace-search = { path = "../../../crates/trace-search" }
+trace-security = { path = "../../../crates/trace-security" }
+trace-storage = { path = "../../../crates/trace-storage" }
