@@ -248,11 +248,11 @@ mod linux_crypto {
 
     pub fn protect(secrets_path: &Path, plaintext: &[u8]) -> Result<Vec<u8>, SecurityError> {
         let key = load_or_create_key(secrets_path)?;
-        let cipher = ChaCha20Poly1305::new(Key::from_slice(&key));
+        let cipher = ChaCha20Poly1305::new(&Key::from(key));
         let mut nonce = [0u8; NONCE_BYTES];
         getrandom::fill(&mut nonce).map_err(|error| SecurityError::Crypto(error.to_string()))?;
         let ciphertext = cipher
-            .encrypt(Nonce::from_slice(&nonce), plaintext)
+            .encrypt(&Nonce::from(nonce), plaintext)
             .map_err(|error| SecurityError::Crypto(error.to_string()))?;
         let mut output = Vec::with_capacity(NONCE_BYTES + ciphertext.len());
         output.extend_from_slice(&nonce);
@@ -277,10 +277,13 @@ mod linux_crypto {
             }
             Err(error) => return Err(SecurityError::Io(error)),
         };
-        let cipher = ChaCha20Poly1305::new(Key::from_slice(&key));
+        let cipher = ChaCha20Poly1305::new(&Key::from(key));
         let (nonce, body) = ciphertext.split_at(NONCE_BYTES);
+        let nonce: [u8; NONCE_BYTES] = nonce
+            .try_into()
+            .map_err(|_| SecurityError::Crypto("invalid credential nonce length".into()))?;
         cipher
-            .decrypt(Nonce::from_slice(nonce), body)
+            .decrypt(&Nonce::from(nonce), body)
             .map_err(|error| SecurityError::Crypto(error.to_string()))
     }
 }
