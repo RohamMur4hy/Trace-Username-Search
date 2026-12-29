@@ -324,8 +324,9 @@ pub struct SearchUsage {
     pub last_error: Option<String>,
 }
 
-/// Search provider credentials. Persisted only through Windows DPAPI in the
-/// desktop app; never written to SQLite, logs or exports.
+/// Search provider credentials. Persisted only through the platform credential
+/// protection in the desktop app (Windows DPAPI or Linux ChaCha20-Poly1305 with
+/// a 0600 key file); never written to SQLite, logs or exports.
 #[derive(Debug, Clone, Serialize, Deserialize, Default, PartialEq, Eq)]
 #[serde(default)]
 pub struct SearchCredentials {

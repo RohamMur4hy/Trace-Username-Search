@@ -41,7 +41,7 @@ terms before distributing modified builds.
 | Component | License |
 | --- | --- |
 | Electron | MIT |
-| Rust crates (`axum`, `tower-http`, `futures-util`, `serde`, `serde_json`, `tokio`, `tokio-util`, `reqwest`, `rusqlite`, `parking_lot`, `uuid`, `chrono`, `sha2`, `hex`, `regex`, `once_cell`, `unicode-normalization`, `scraper`, `html-escape`, `percent-encoding`, `url`, `httpdate`, `encoding_rs`, `thiserror`, `csv`) | Apache-2.0 / MIT (see each crate) |
+| Rust crates (`axum`, `tower-http`, `futures-util`, `serde`, `serde_json`, `tokio`, `tokio-util`, `reqwest`, `rusqlite`, `parking_lot`, `uuid`, `chrono`, `sha2`, `hex`, `regex`, `once_cell`, `unicode-normalization`, `scraper`, `html-escape`, `percent-encoding`, `url`, `httpdate`, `encoding_rs`, `thiserror`, `csv`, `chacha20poly1305`, `getrandom`) | Apache-2.0 / MIT (see each crate) |
 | React / React DOM | MIT |
 | Glisse | MIT |
 | Vite | MIT |

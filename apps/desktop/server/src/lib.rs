@@ -6,14 +6,17 @@
 //! fan-out for the engine's `ScanEvent` broadcast, and shuts the engine down
 //! cleanly when the Electron host exits.
 //!
-//! Local data layout (matching the legacy frozen app):
-//! - `%LOCALAPPDATA%\Trace\trace.db`            SQLite database (auto-migrated)
-//! - `%APPDATA%\Trace\secrets.dat`              DPAPI-encrypted search credentials
-//! - `%APPDATA%\Trace\providers.json`           user-defined custom providers
+//! Local data layout:
+//! - Windows: `%LOCALAPPDATA%\Trace\trace.db` (SQLite database) and
+//!   `%APPDATA%\Trace\{secrets.dat,providers.json}` (encrypted credentials and
+//!   custom providers).
+//! - Linux: `$XDG_DATA_HOME/Trace/trace.db` (or `~/.local/share/Trace/trace.db`)
+//!   and `$XDG_CONFIG_HOME/Trace/{secrets.dat,secrets.key,providers.json}` (or
+//!   `~/.config/Trace/...`).
 //!
 //! The Electron main process passes the resolved data directories through
 //! `TRACE_LOCAL_DATA_DIR` / `TRACE_ROAMING_DATA_DIR`; the environment fallback
-//! keeps direct standalone runs identical to the legacy shell.
+//! keeps direct standalone runs identical to the Electron shell.
 
 use axum::{
     extract::{
@@ -146,22 +149,51 @@ pub struct PruneCacheResponse {
 }
 
 fn app_dirs() -> (PathBuf, PathBuf) {
+    let local_override = std::env::var_os("TRACE_LOCAL_DATA_DIR")
+        .filter(|value| !value.is_empty())
+        .map(PathBuf::from);
+    let roaming_override = std::env::var_os("TRACE_ROAMING_DATA_DIR")
+        .filter(|value| !value.is_empty())
+        .map(PathBuf::from);
+    let (default_local, default_roaming) = default_data_bases();
+    (
+        local_override.unwrap_or_else(|| default_local.join("Trace")),
+        roaming_override.unwrap_or_else(|| default_roaming.join("Trace")),
+    )
+}
+
+#[cfg(windows)]
+fn default_data_bases() -> (PathBuf, PathBuf) {
     let local = std::env::var_os("LOCALAPPDATA")
         .map(PathBuf::from)
         .or_else(|| std::env::var_os("APPDATA").map(PathBuf::from))
-        .unwrap_or_else(|| std::env::temp_dir().join("Trace"));
+        .unwrap_or_else(std::env::temp_dir);
     let roaming = std::env::var_os("APPDATA")
         .map(PathBuf::from)
         .unwrap_or_else(|| local.clone());
-    let local_dir = std::env::var_os("TRACE_LOCAL_DATA_DIR")
+    (local, roaming)
+}
+
+#[cfg(target_os = "linux")]
+fn default_data_bases() -> (PathBuf, PathBuf) {
+    let home = std::env::var_os("HOME").map(PathBuf::from);
+    let local = std::env::var_os("XDG_DATA_HOME")
         .filter(|value| !value.is_empty())
         .map(PathBuf::from)
-        .unwrap_or_else(|| local.join("Trace"));
-    let roaming_dir = std::env::var_os("TRACE_ROAMING_DATA_DIR")
+        .or_else(|| home.as_ref().map(|path| path.join(".local").join("share")))
+        .unwrap_or_else(std::env::temp_dir);
+    let roaming = std::env::var_os("XDG_CONFIG_HOME")
         .filter(|value| !value.is_empty())
         .map(PathBuf::from)
-        .unwrap_or_else(|| roaming.join("Trace"));
-    (local_dir, roaming_dir)
+        .or_else(|| home.as_ref().map(|path| path.join(".config")))
+        .unwrap_or_else(|| local.clone());
+    (local, roaming)
+}
+
+#[cfg(not(any(windows, target_os = "linux")))]
+fn default_data_bases() -> (PathBuf, PathBuf) {
+    let base = std::env::temp_dir();
+    (base.clone(), base)
 }
 
 fn read_custom_sites(path: &Path) -> Vec<trace_core::Site> {

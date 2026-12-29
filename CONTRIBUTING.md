@@ -24,36 +24,40 @@ footprint scanner with a Rust backend and an Electron + React frontend.
 Requirements:
 
 - Rust stable with `rustfmt` and `clippy`, plus the MSVC Build Tools on Windows
+  or a C toolchain on Linux (for example `build-essential` on Ubuntu/Debian)
 - Node.js 20+ and npm
-- Windows 10/11 x64 for building the NSIS installer
+- Windows 10/11 x64 to build the NSIS installer, or Linux x86_64 with `dpkg`
+  and `fakeroot` to build the AppImage and `.deb` packages
 
-```powershell
-cd apps\desktop
-npm.cmd install
-npm.cmd run dev:electron
+```bash
+cd apps/desktop
+npm install
+npm run dev:electron
 ```
 
-`dev:electron` builds the debug Rust server (`cargo build -p trace-app`), starts
-the Vite dev server on `127.0.0.1:1420`, and launches Electron against it.
+On Windows PowerShell, use `npm.cmd` if `npm.ps1` is blocked by execution
+policy. `dev:electron` builds the debug Rust server (`cargo build -p trace-app`),
+starts the Vite dev server on `127.0.0.1:1420`, and launches Electron against it.
 
 ## Checks before opening a pull request
 
 Run these from the repository root unless noted:
 
-```powershell
+```bash
 cargo fmt --all -- --check
 cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
 ```
 
-```powershell
-cd apps\desktop
-npm.cmd run build
+```bash
+cd apps/desktop
+npm run build
 ```
 
-CI runs the same checks on Windows. If your change touches the UI, please also
-verify both Persian (RTL) and English (LTR) layouts in dark and light themes,
-and check keyboard navigation and focus behavior.
+CI runs the same Rust checks on Windows and Ubuntu 22.04, and the frontend
+type-check/build on Windows. If your change touches the UI, please also verify
+both Persian (RTL) and English (LTR) layouts in dark and light themes, and check
+keyboard navigation and focus behavior.
 
 ## Project guidelines
 

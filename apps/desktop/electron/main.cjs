@@ -69,19 +69,41 @@ protocol.registerSchemesAsPrivileged([
 
 app.setName(APP_TITLE);
 
+function homeDir() {
+  return process.env.USERPROFILE || process.env.HOME || process.cwd();
+}
+
+function defaultLocalDataBase() {
+  if (process.platform === "win32") {
+    return process.env.LOCALAPPDATA || path.join(homeDir(), "AppData", "Local");
+  }
+  if (process.platform === "linux") {
+    return process.env.XDG_DATA_HOME || path.join(homeDir(), ".local", "share");
+  }
+  return (
+    process.env.APPDATA || path.join(homeDir(), "Library", "Application Support")
+  );
+}
+
+function defaultRoamingDataBase() {
+  if (process.platform === "win32") {
+    return process.env.APPDATA || path.join(homeDir(), "AppData", "Roaming");
+  }
+  if (process.platform === "linux") {
+    return process.env.XDG_CONFIG_HOME || path.join(homeDir(), ".config");
+  }
+  return (
+    process.env.APPDATA || path.join(homeDir(), "Library", "Application Support")
+  );
+}
+
 // Keep Chromium's profile cache out of the roaming data files and make test
 // runs with isolated TRACE_*_DATA_DIR overrides fully self-contained.
 function initialLocalDataDir() {
   if (process.env.TRACE_LOCAL_DATA_DIR) {
     return path.resolve(process.env.TRACE_LOCAL_DATA_DIR);
   }
-  const home = process.env.USERPROFILE || process.env.HOME || process.cwd();
-  const localBase =
-    process.env.LOCALAPPDATA ||
-    (process.platform === "win32"
-      ? path.join(home, "AppData", "Local")
-      : process.env.APPDATA || path.join(home, "Library", "Application Support"));
-  return path.join(localBase, "Trace");
+  return path.join(defaultLocalDataBase(), "Trace");
 }
 
 app.setPath("userData", path.join(initialLocalDataDir(), "electron"));
@@ -118,20 +140,23 @@ function resolveServerBinary() {
 }
 
 function resolveDataDirs() {
-  // Honoring explicit APPDATA/LOCALAPPDATA overrides keeps the resolved paths
-  // identical to the Rust shell's historical env-derived locations and lets
-  // isolated test launches redirect both data roots.
-  const roamBase = process.env.APPDATA || app.getPath("appData");
-  let localBase = process.env.LOCALAPPDATA;
-  if (!localBase) {
-    localBase =
-      process.platform === "win32"
-        ? path.join(app.getPath("home"), "AppData", "Local")
-        : roamBase;
-  }
-  const localDir = process.env.TRACE_LOCAL_DATA_DIR || path.join(localBase, "Trace");
-  const roamingDir = process.env.TRACE_ROAMING_DATA_DIR || path.join(roamBase, "Trace");
+  // TRACE_*_DATA_DIR overrides keep test launches self-contained; otherwise
+  // use the platform convention (Windows LOCALAPPDATA/APPDATA, Linux XDG).
+  const localDir =
+    process.env.TRACE_LOCAL_DATA_DIR ||
+    path.join(defaultLocalDataBase(), "Trace");
+  const roamingDir =
+    process.env.TRACE_ROAMING_DATA_DIR ||
+    path.join(defaultRoamingDataBase(), "Trace");
   return { localDir, roamingDir };
+}
+
+function windowIconPath() {
+  if (process.platform !== "linux") return undefined;
+  const packagedIcon = path.join(process.resourcesPath, "icon.png");
+  if (app.isPackaged && fs.existsSync(packagedIcon)) return packagedIcon;
+  const devIcon = path.join(__dirname, "..", "server", "icons", "icon.png");
+  return fs.existsSync(devIcon) ? devIcon : undefined;
 }
 
 function waitForExit(exitPromise, timeoutMs) {
@@ -474,6 +499,7 @@ function createWindow() {
     resizable: true,
     useContentSize: true,
     title: APP_TITLE,
+    icon: windowIconPath(),
     show: false,
     backgroundColor: "#06080a",
     webPreferences: {

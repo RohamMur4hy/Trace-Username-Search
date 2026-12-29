@@ -35,7 +35,8 @@ In scope:
   HTTP/WebSocket API, including the per-launch auth token and CORS checks.
 - The Electron shell (`apps/desktop/electron`), custom `trace://` protocol,
   preload bridge, IPC handlers, permission handlers, and packaging config.
-- Credential storage and handling (Windows DPAPI, search-provider keys).
+- Credential storage and handling (Windows DPAPI, Linux ChaCha20-Poly1305
+  key-file storage, search-provider keys).
 - Report rendering (HTML/CSV/JSON) and export escaping.
 - Dependency or supply-chain issues that affect the shipped application.
 - Local data isolation, path traversal, command injection, or unintended

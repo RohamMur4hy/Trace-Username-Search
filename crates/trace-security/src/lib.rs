@@ -1,10 +1,16 @@
-//! Windows DPAPI-backed credential storage for Trace.
+//! Platform-backed credential storage for Trace.
 //!
-//! Search-provider API keys are encrypted with `CryptProtectData` (current-user
-//! scope) before touching disk, so the secrets file is useless to other Windows
-//! accounts and never needs to be stored in plaintext or in SQLite.
+//! Search-provider API keys are encrypted at rest before touching disk:
+//! - Windows: DPAPI (`CryptProtectData`, current-user scope).
+//! - Linux: ChaCha20-Poly1305 with a random per-user key file stored with
+//!   `0600` permissions next to `secrets.dat` (same-user/root can read it, but
+//!   other local users cannot).
+//!
+//! Credentials are never stored in plaintext or in SQLite.
 
 use std::fs;
+#[cfg(unix)]
+use std::io::Write as _;
 use std::path::{Path, PathBuf};
 use thiserror::Error;
 use trace_core::SearchCredentials;
@@ -62,7 +68,7 @@ impl SecretStore {
             ));
         }
         let ciphertext = &bytes[FILE_MAGIC.len()..];
-        let plaintext = dpapi::unprotect(ciphertext).map_err(SecurityError::Crypto)?;
+        let plaintext = unprotect_payload(&self.path, ciphertext)?;
         let credentials: SearchCredentials = serde_json::from_slice(&plaintext)?;
         Ok(Some(credentials.normalized()))
     }
@@ -73,12 +79,12 @@ impl SecretStore {
             fs::create_dir_all(parent)?;
         }
         let json = serde_json::to_vec(&credentials.clone().normalized())?;
-        let ciphertext = dpapi::protect(&json).map_err(SecurityError::Crypto)?;
+        let ciphertext = protect_payload(&self.path, &json)?;
         let mut blob = Vec::with_capacity(FILE_MAGIC.len() + ciphertext.len());
         blob.extend_from_slice(FILE_MAGIC);
         blob.extend_from_slice(&ciphertext);
         let temp = self.path.with_extension("dat.tmp");
-        fs::write(&temp, &blob)?;
+        write_secret_file(&temp, &blob)?;
         // Replace the destination atomically where the platform allows it.
         if let Err(error) = fs::rename(&temp, &self.path) {
             let _ = fs::remove_file(&temp);
@@ -88,11 +94,194 @@ impl SecretStore {
     }
 
     pub fn delete(&self) -> Result<(), SecurityError> {
+        #[cfg(target_os = "linux")]
+        {
+            match fs::remove_file(self.path.with_extension("key")) {
+                Ok(()) => {}
+                Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+                Err(error) => return Err(SecurityError::Io(error)),
+            }
+        }
         match fs::remove_file(&self.path) {
-            Ok(()) => Ok(()),
-            Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
+            Ok(()) => {}
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+            Err(error) => return Err(SecurityError::Io(error)),
+        }
+        Ok(())
+    }
+}
+
+fn write_secret_file(path: &Path, bytes: &[u8]) -> Result<(), SecurityError> {
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
+        let _ = fs::remove_file(path);
+        let mut file = fs::OpenOptions::new()
+            .write(true)
+            .create(true)
+            .truncate(true)
+            .mode(0o600)
+            .open(path)?;
+        file.write_all(bytes)?;
+        file.sync_all()?;
+        fs::set_permissions(path, fs::Permissions::from_mode(0o600))?;
+        Ok(())
+    }
+    #[cfg(not(unix))]
+    {
+        fs::write(path, bytes)?;
+        Ok(())
+    }
+}
+
+#[cfg(windows)]
+fn protect_payload(_path: &Path, plaintext: &[u8]) -> Result<Vec<u8>, SecurityError> {
+    dpapi::protect(plaintext).map_err(SecurityError::Crypto)
+}
+
+#[cfg(windows)]
+fn unprotect_payload(_path: &Path, ciphertext: &[u8]) -> Result<Vec<u8>, SecurityError> {
+    dpapi::unprotect(ciphertext).map_err(SecurityError::Crypto)
+}
+
+#[cfg(target_os = "linux")]
+fn protect_payload(path: &Path, plaintext: &[u8]) -> Result<Vec<u8>, SecurityError> {
+    linux_crypto::protect(path, plaintext)
+}
+
+#[cfg(target_os = "linux")]
+fn unprotect_payload(path: &Path, ciphertext: &[u8]) -> Result<Vec<u8>, SecurityError> {
+    linux_crypto::unprotect(path, ciphertext)
+}
+
+#[cfg(not(any(windows, target_os = "linux")))]
+fn protect_payload(_path: &Path, _plaintext: &[u8]) -> Result<Vec<u8>, SecurityError> {
+    Err(SecurityError::Crypto(
+        "credential encryption is only implemented for Windows and Linux".into(),
+    ))
+}
+
+#[cfg(not(any(windows, target_os = "linux")))]
+fn unprotect_payload(_path: &Path, _ciphertext: &[u8]) -> Result<Vec<u8>, SecurityError> {
+    Err(SecurityError::Crypto(
+        "credential encryption is only implemented for Windows and Linux".into(),
+    ))
+}
+
+#[cfg(target_os = "linux")]
+mod linux_crypto {
+    use super::{Path, SecurityError};
+    use chacha20poly1305::aead::{Aead, KeyInit};
+    use chacha20poly1305::{ChaCha20Poly1305, Key, Nonce};
+    use std::fs;
+    use std::io::Write;
+    use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
+
+    const KEY_BYTES: usize = 32;
+    const NONCE_BYTES: usize = 12;
+
+    fn key_path(secrets_path: &Path) -> std::path::PathBuf {
+        secrets_path.with_extension("key")
+    }
+
+    fn read_key(path: &Path) -> Result<[u8; KEY_BYTES], SecurityError> {
+        let bytes = fs::read(path)?;
+        if bytes.len() != KEY_BYTES {
+            return Err(SecurityError::Crypto(format!(
+                "invalid credential key file {}",
+                path.display()
+            )));
+        }
+        let mut key = [0u8; KEY_BYTES];
+        key.copy_from_slice(&bytes);
+        Ok(key)
+    }
+
+    fn load_or_create_key(secrets_path: &Path) -> Result<[u8; KEY_BYTES], SecurityError> {
+        let path = key_path(secrets_path);
+        match fs::read(&path) {
+            Ok(bytes) => {
+                if bytes.len() != KEY_BYTES {
+                    return Err(SecurityError::Crypto(format!(
+                        "invalid credential key file {}",
+                        path.display()
+                    )));
+                }
+                let mut key = [0u8; KEY_BYTES];
+                key.copy_from_slice(&bytes);
+                Ok(key)
+            }
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+                let mut key = [0u8; KEY_BYTES];
+                getrandom::fill(&mut key)
+                    .map_err(|error| SecurityError::Crypto(error.to_string()))?;
+                match fs::OpenOptions::new()
+                    .write(true)
+                    .create_new(true)
+                    .mode(0o600)
+                    .open(&path)
+                {
+                    Ok(mut file) => {
+                        let write_result: std::io::Result<()> = (|| {
+                            file.write_all(&key)?;
+                            file.sync_all()?;
+                            fs::set_permissions(&path, fs::Permissions::from_mode(0o600))?;
+                            Ok(())
+                        })();
+                        if let Err(error) = write_result {
+                            drop(file);
+                            let _ = fs::remove_file(&path);
+                            return Err(SecurityError::Io(error));
+                        }
+                        Ok(key)
+                    }
+                    // Another process created the key first; reuse it.
+                    Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => {
+                        read_key(&path)
+                    }
+                    Err(error) => Err(SecurityError::Io(error)),
+                }
+            }
             Err(error) => Err(SecurityError::Io(error)),
         }
+    }
+
+    pub fn protect(secrets_path: &Path, plaintext: &[u8]) -> Result<Vec<u8>, SecurityError> {
+        let key = load_or_create_key(secrets_path)?;
+        let cipher = ChaCha20Poly1305::new(Key::from_slice(&key));
+        let mut nonce = [0u8; NONCE_BYTES];
+        getrandom::fill(&mut nonce).map_err(|error| SecurityError::Crypto(error.to_string()))?;
+        let ciphertext = cipher
+            .encrypt(Nonce::from_slice(&nonce), plaintext)
+            .map_err(|error| SecurityError::Crypto(error.to_string()))?;
+        let mut output = Vec::with_capacity(NONCE_BYTES + ciphertext.len());
+        output.extend_from_slice(&nonce);
+        output.extend_from_slice(&ciphertext);
+        Ok(output)
+    }
+
+    pub fn unprotect(secrets_path: &Path, ciphertext: &[u8]) -> Result<Vec<u8>, SecurityError> {
+        if ciphertext.len() <= NONCE_BYTES {
+            return Err(SecurityError::Crypto(
+                "encrypted payload is truncated".into(),
+            ));
+        }
+        let path = key_path(secrets_path);
+        let key = match fs::read(&path) {
+            Ok(_) => read_key(&path)?,
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+                return Err(SecurityError::Crypto(format!(
+                    "missing credential key file {}",
+                    path.display()
+                )))
+            }
+            Err(error) => return Err(SecurityError::Io(error)),
+        };
+        let cipher = ChaCha20Poly1305::new(Key::from_slice(&key));
+        let (nonce, body) = ciphertext.split_at(NONCE_BYTES);
+        cipher
+            .decrypt(Nonce::from_slice(nonce), body)
+            .map_err(|error| SecurityError::Crypto(error.to_string()))
     }
 }
 
@@ -235,17 +424,6 @@ mod dpapi {
     }
 }
 
-#[cfg(not(windows))]
-mod dpapi {
-    pub fn protect(_data: &[u8]) -> Result<Vec<u8>, String> {
-        Err("Windows DPAPI is unavailable on this platform".into())
-    }
-
-    pub fn unprotect(_data: &[u8]) -> Result<Vec<u8>, String> {
-        Err("Windows DPAPI is unavailable on this platform".into())
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -290,5 +468,28 @@ mod tests {
         raw[last] ^= 0xff;
         std::fs::write(store.path(), raw).unwrap();
         assert!(matches!(store.load(), Err(SecurityError::Crypto(_))));
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn linux_key_file_is_private_and_removed_with_credentials() {
+        use std::os::unix::fs::PermissionsExt;
+
+        let dir = tempfile::tempdir().unwrap();
+        let store = SecretStore::new(dir.path().join("secrets.dat"));
+        let key_path = store.path().with_extension("key");
+
+        store.save(&sample()).unwrap();
+        let metadata = std::fs::metadata(&key_path).unwrap();
+        assert_eq!(metadata.permissions().mode() & 0o777, 0o600);
+        let key_before = std::fs::read(&key_path).unwrap();
+
+        // A subsequent save reuses the key instead of rotating it.
+        store.save(&sample()).unwrap();
+        assert_eq!(std::fs::read(&key_path).unwrap(), key_before);
+
+        store.delete().unwrap();
+        assert!(!store.path().exists());
+        assert!(!key_path.exists());
     }
 }

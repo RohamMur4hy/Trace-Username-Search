@@ -2,23 +2,23 @@
 
 # Trace
 
-**Username search and digital footprint scanner for Windows**
+**Username search and digital footprint scanner for Windows and Linux**
 
 [![CI](https://github.com/RohamMur4hy/trace-username-search/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/RohamMur4hy/trace-username-search/actions/workflows/ci.yml)
 [![Latest release](https://img.shields.io/github/v/release/RohamMur4hy/trace-username-search?display_name=tag&style=flat-square)](https://github.com/RohamMur4hy/trace-username-search/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
-[![Platform: Windows x64](https://img.shields.io/badge/platform-Windows%20x64-0078D4?style=flat-square)](#installation)
+[![Platform: Windows & Linux x64](https://img.shields.io/badge/platform-Windows%20%26%20Linux%20x64-0078D4?style=flat-square)](#installation)
 [![Stack: Rust + Electron + React](https://img.shields.io/badge/stack-Rust%20%2B%20Electron%20%2B%20React-1f2328?style=flat-square)](#project-structure)
 
-[**Download v0.2.0**](https://github.com/RohamMur4hy/trace-username-search/releases/download/v0.2.0/Trace-0.2.0-Setup.exe) · [Features](#features) · [Screenshots](#screenshots) · [Installation](#installation) · [How it works](#how-it-works) · [Build from source](#build-from-source) · [FAQ](#faq)
+[**Download v0.2.1**](https://github.com/RohamMur4hy/trace-username-search/releases/tag/v0.2.1) · [Features](#features) · [Screenshots](#screenshots) · [Installation](#installation) · [How it works](#how-it-works) · [Build from source](#build-from-source) · [FAQ](#faq)
 
 **English** · [فارسی](README.fa.md)
 
 </div>
 
-Trace is an open-source, **local-first username search** and **digital footprint scanner** for Windows. Enter a public username and Trace checks up to **639 public sites** for matching profiles, then can optionally search the web for mentions through Brave, Serper, Tavily, or SearXNG. Every result includes evidence, a confidence score, and a clear status — `found`, `possible`, `blocked`, `not_found`, or `error` — so a real profile is easier to distinguish from a login wall or a false positive.
+Trace is an open-source, **local-first username search** and **digital footprint scanner** for Windows and Linux. Enter a public username and Trace checks up to **639 public sites** for matching profiles, then can optionally search the web for mentions through Brave, Serper, Tavily, or SearXNG. Every result includes evidence, a confidence score, and a clear status — `found`, `possible`, `blocked`, `not_found`, or `error` — so a real profile is easier to distinguish from a login wall or a false positive.
 
-The desktop app combines an **Electron** shell and a **React 19 + TypeScript** interface with a bundled **Rust** engine and local Axum server. Everything runs on `127.0.0.1`, scan history stays in local SQLite, optional search credentials are encrypted with Windows DPAPI, and the installed app needs no Python, Node.js, or WebView2 runtime.
+The desktop app combines an **Electron** shell and a **React 19 + TypeScript** interface with a bundled **Rust** engine and local Axum server. Everything runs on `127.0.0.1`, scan history stays in local SQLite, optional search credentials are encrypted at rest (Windows DPAPI on Windows, ChaCha20-Poly1305 on Linux), and the installed app needs no Python, Node.js, or WebView2 runtime.
 
 > **Public pages only.** Trace does not log in, use cookies, bypass CAPTCHAs or bot protection, or access private data. Use it for your own accounts, with consent, or for lawful research — and respect each site's terms of service.
 
@@ -30,7 +30,7 @@ The desktop app combines an **Electron** shell and a **React 19 + TypeScript** i
 
 | Area | Details |
 | --- | --- |
-| **Platform** | Windows 10/11 x64 · NSIS desktop installer · per-user install |
+| **Platform** | Windows 10/11 x64 (NSIS installer, per-user) · Linux x86_64 (AppImage, `.deb`) |
 | **Catalog** | 639 public sites · 56 priority sites · 17 categories (WhatsMyName-derived + curated) |
 | **Scan modes** | Quick (56 priority) · Standard (639) · Deep (639 + error retries + extra web queries when enabled) |
 | **Web search** | Optional: Brave, Serper, Tavily, or self-hosted SearXNG; off by default |
@@ -72,24 +72,41 @@ Dark theme, English. These previews were captured from the Trace UI using a comp
 
 ### Download the Windows installer
 
-1. Download **[Trace-0.2.0-Setup.exe](https://github.com/RohamMur4hy/trace-username-search/releases/download/v0.2.0/Trace-0.2.0-Setup.exe)** from the [v0.2.0 release](https://github.com/RohamMur4hy/trace-username-search/releases/tag/v0.2.0) (about 110 MB).
-2. Verify its SHA-256 checksum (also attached as [`SHA256SUMS.txt`](https://github.com/RohamMur4hy/trace-username-search/releases/download/v0.2.0/SHA256SUMS.txt)):
+1. Download **[Trace-0.2.1-Setup.exe](https://github.com/RohamMur4hy/trace-username-search/releases/download/v0.2.1/Trace-0.2.1-Setup.exe)** from the [v0.2.1 release](https://github.com/RohamMur4hy/trace-username-search/releases/tag/v0.2.1) (about 110 MB).
+2. Verify its SHA-256 checksum against [`SHA256SUMS.txt`](https://github.com/RohamMur4hy/trace-username-search/releases/download/v0.2.1/SHA256SUMS.txt):
 
    ```powershell
-   Get-FileHash .\Trace-0.2.0-Setup.exe -Algorithm SHA256
+   Get-FileHash .\Trace-0.2.1-Setup.exe -Algorithm SHA256
    ```
 
-   Expected hash:
-
-   ```text
-   B8B104D4626B8B6EE43F505A489DEB2AD31C519FB225FC190470472B879C4304
-   ```
+   Compare the result with the matching line in `SHA256SUMS.txt`; if it does not match, do not run the file.
 
 3. Run the installer and follow the NSIS wizard. It installs for the current user, lets you choose the folder, and creates Start Menu and desktop shortcuts.
 
-The v0.2.0 installer is **not code-signed**, so Windows SmartScreen may show a warning. Confirm the checksum matches before choosing **More info → Run anyway**; if it does not match, do not run the file.
+The v0.2.1 installer is **not code-signed**, so Windows SmartScreen may show a warning. Confirm the checksum matches before choosing **More info → Run anyway**.
 
-**Runtime requirements:** Windows 10/11 x64. No Python, Node.js, Rust, or WebView2 runtime is needed.
+### Download the Linux packages
+
+Two x86_64 packages are published for v0.2.1. Both are **not signed**; verify the downloaded file against [`SHA256SUMS.txt`](https://github.com/RohamMur4hy/trace-username-search/releases/download/v0.2.1/SHA256SUMS.txt) before running or installing it.
+
+- **AppImage (portable):** download [`Trace-0.2.1-Linux-x86_64.AppImage`](https://github.com/RohamMur4hy/trace-username-search/releases/download/v0.2.1/Trace-0.2.1-Linux-x86_64.AppImage), then run:
+
+  ```bash
+  chmod +x Trace-0.2.1-Linux-x86_64.AppImage
+  ./Trace-0.2.1-Linux-x86_64.AppImage
+  ```
+
+  Some distributions need FUSE 2 (`libfuse2`) to run AppImages. If FUSE is unavailable, run `APPIMAGE_EXTRACT_AND_RUN=1 ./Trace-0.2.1-Linux-x86_64.AppImage`.
+
+- **Debian/Ubuntu package:** download [`Trace-0.2.1-Linux-amd64.deb`](https://github.com/RohamMur4hy/trace-username-search/releases/download/v0.2.1/Trace-0.2.1-Linux-amd64.deb), then install it:
+
+  ```bash
+  sudo apt install ./Trace-0.2.1-Linux-amd64.deb
+  ```
+
+  The package installs Trace under `/opt/Trace`, adds a desktop menu entry, and provides the `trace` command. Remove it with `sudo apt remove trace-desktop`.
+
+**Runtime requirements:** Windows 10/11 x64, or Linux x86_64 with a desktop environment. The Linux packages are built on Ubuntu 22.04: the `.deb` targets Debian/Ubuntu, and the AppImage is intended for other x86_64 glibc distributions. No Python, Node.js, Rust, or WebView2 runtime is needed.
 
 ### Quick start
 
@@ -108,7 +125,7 @@ The v0.2.0 installer is **not code-signed**, so Windows SmartScreen may show a w
 | Tavily | Tavily API key | API key |
 | SearXNG | SearXNG instance URL (for example `https://searx.example.org`) | Self-hosted / compatible endpoint |
 
-Configure providers under **Settings → Scanning & search → Web-search credentials**. Credentials are encrypted at rest with Windows DPAPI (current-user scope) in `%APPDATA%\Trace\secrets.dat` and are never stored in the SQLite database; clearing them deletes that file. When web search is enabled, the username query is sent to the configured provider. Standard scans send one quoted-username query; Deep scans can use the remaining query budget for `profile`, `contact`, and `about` follow-ups.
+Configure providers under **Settings → Scanning & search → Web-search credentials**. Credentials are encrypted at rest and are never stored in the SQLite database. On Windows they use DPAPI (current-user scope) in `%APPDATA%\Trace\secrets.dat`; on Linux they use ChaCha20-Poly1305 in `$XDG_CONFIG_HOME/Trace/secrets.dat` (default `~/.config/Trace/secrets.dat`), with a per-user encryption key in `secrets.key` (`0600`) beside it. Clearing credentials deletes the encrypted file and the Linux key file. When web search is enabled, the username query is sent to the configured provider. Standard scans send one quoted-username query; Deep scans can use the remaining query budget for `profile`, `contact`, and `about` follow-ups.
 
 ### Settings
 
@@ -116,8 +133,8 @@ Settings cover:
 
 - Engine defaults for new scans — request concurrency, request timeout, whole-scan deadline, and maximum web-search queries per scan.
 - Interface language (Persian/English) and dark/light appearance.
-- DPAPI-encrypted search credentials for Brave, Serper, Tavily, and SearXNG.
-- Custom providers as JSON — an array of site objects or `{ "sites": [...] }`. A matching `id` overrides a built-in site; custom providers are stored in `%APPDATA%\Trace\providers.json`.
+- Platform-encrypted search credentials for Brave, Serper, Tavily, and SearXNG (Windows DPAPI; Linux ChaCha20-Poly1305 with a `0600` key file).
+- Custom providers as JSON — an array of site objects or `{ "sites": [...] }`. A matching `id` overrides a built-in site; custom providers are stored in the roaming config directory (`%APPDATA%\Trace\providers.json` on Windows, `$XDG_CONFIG_HOME/Trace/providers.json` or `~/.config/Trace/providers.json` on Linux).
 - System and data — database location, statistics, and expired-cache pruning.
 
 ## How it works
@@ -143,20 +160,21 @@ Settings cover:
 
 - **Local-first data flow.** Scan history, cached probes, baselines, settings, and web results are stored on your machine. A scan sends the username only to the public sites being checked; if web search is enabled, the query is also sent to the search provider you configured.
 - **No telemetry or auto-update.** Trace includes no analytics, crash reporting, tracking, or background update service.
-- **Credential protection.** Optional search-provider credentials are encrypted with Windows DPAPI for the current user, stored outside the SQLite database, and removed when cleared.
+- **Credential protection.** Optional search-provider credentials are stored outside the SQLite database and removed when cleared. On Windows they are encrypted with DPAPI for the current user; on Linux they are encrypted with ChaCha20-Poly1305 using a random per-user key file (`secrets.key`, mode `0600`) in the config directory. This protects credentials at rest from other local users and casual access, not from malware or processes running as your user (or root).
 - **Local server hardening.** The bundled Rust Axum server binds to `127.0.0.1` on an OS-assigned random port. Electron passes a random 256-bit per-launch token via `TRACE_SERVER_TOKEN`; HTTP requests need `X-Trace-Token` and WebSocket connections need `?token=`. CORS is restricted to the app origin (`trace://app`) and the local Vite dev origin. `/shutdown` stops the server on app exit.
-- **Desktop shell hardening.** Packaged windows use `contextIsolation`, `sandbox: true`, no Node integration, a restrictive Content-Security-Policy, denied permission requests, restricted navigation/window-open handling, a privileged `trace://app` protocol, and disabled DevTools. External links open in the system browser only for `http:`, `https:`, `mailto:`, and `tel:` URLs.
+- **Desktop shell hardening.** Packaged desktop windows use `contextIsolation`, `sandbox: true`, no Node integration, a restrictive Content-Security-Policy, denied permission requests, restricted navigation/window-open handling, a privileged `trace://app` protocol, and disabled DevTools. External links open in the system browser only for `http:`, `https:`, `mailto:`, and `tel:` URLs.
 - **Reports.** CSV exports neutralize spreadsheet-formula prefixes; HTML reports are self-contained and escaped.
 
 ### Local data locations
 
-| Path | Purpose |
-| --- | --- |
-| `%LOCALAPPDATA%\Trace\trace.db` | Scan history, normalized results, web results, cache, provider health, settings, and search usage (SQLite, schema v2). |
-| `%LOCALAPPDATA%\Trace\backups\trace-pre-v2-<timestamp>.db` | Automatic backup of a legacy schema before the first v1→v2 migration. |
-| `%APPDATA%\Trace\secrets.dat` | Optional search-provider credentials encrypted with Windows DPAPI (current-user scope). Removed when credentials are cleared. |
-| `%APPDATA%\Trace\providers.json` | Optional custom provider catalog. Removed when custom providers are cleared. |
-| `%LOCALAPPDATA%\Trace\electron\` | Electron/Chromium profile, cache, and window state for the desktop shell. |
+| Windows path | Linux path | Purpose |
+| --- | --- | --- |
+| `%LOCALAPPDATA%\Trace\trace.db` | `$XDG_DATA_HOME/Trace/trace.db` (`~/.local/share/Trace/trace.db`) | Scan history, normalized results, web results, cache, provider health, settings, and search usage (SQLite, schema v2). |
+| `%LOCALAPPDATA%\Trace\backups\trace-pre-v2-<timestamp>.db` | `$XDG_DATA_HOME/Trace/backups/trace-pre-v2-<timestamp>.db` | Automatic backup of a legacy schema before the first v1→v2 migration. |
+| `%APPDATA%\Trace\secrets.dat` | `$XDG_CONFIG_HOME/Trace/secrets.dat` (`~/.config/Trace/secrets.dat`) | Optional search-provider credentials: Windows DPAPI (current-user scope) or Linux ChaCha20-Poly1305. Removed when credentials are cleared. |
+| — | `$XDG_CONFIG_HOME/Trace/secrets.key` (`~/.config/Trace/secrets.key`) | Linux per-user 32-byte encryption key (mode `0600`). Removed when credentials are cleared. |
+| `%APPDATA%\Trace\providers.json` | `$XDG_CONFIG_HOME/Trace/providers.json` (`~/.config/Trace/providers.json`) | Optional custom provider catalog. Removed when custom providers are cleared. |
+| `%LOCALAPPDATA%\Trace\electron\` | `$XDG_DATA_HOME/Trace/electron/` (`~/.local/share/Trace/electron/`) | Electron/Chromium profile, cache, and window state for the desktop shell. |
 
 If an older v1 `trace.db` exists, Trace creates a timestamped backup, migrates the schema in place to v2, imports legacy scan rows/settings/cache, and marks scans that were active during a previous crash as `interrupted`. Legacy environment variables such as `TRACE_*` and `BRAVE_API_KEY` are no longer read; manage credentials and defaults in **Settings**.
 
@@ -168,50 +186,55 @@ Please do not open a public issue for security problems. Use [GitHub private vul
 
 ### Requirements
 
-- Windows 10/11 x64 with MSVC Build Tools
+- Windows 10/11 x64 with MSVC Build Tools, **or** Linux x86_64 with a C toolchain (for example `build-essential` on Ubuntu/Debian) and packaging tools (`dpkg`, `fakeroot`) for `.deb` output
 - Rust stable with `rustfmt` and `clippy` (tested with Rust 1.100.1)
 - Node.js 20+ and npm (tested with Node.js 24)
 - No Python virtual environment or pip packages are required
 
 ### Development
 
-```powershell
-cd apps\desktop
-npm.cmd install
-npm.cmd run dev:electron
+```bash
+cd apps/desktop
+npm install
+npm run dev:electron
 ```
 
-`dev:electron` builds the debug Rust server (`cargo build -p trace-app`), starts the Vite dev server at `http://127.0.0.1:1420`, and launches Electron against it.
+On Windows PowerShell, use `npm.cmd` if `npm.ps1` is blocked by execution policy. `dev:electron` builds the debug Rust server (`cargo build -p trace-app`), starts the Vite dev server at `http://127.0.0.1:1420`, and launches Electron against it.
 
 ### Checks
 
 Run these from the repository root unless noted:
 
-```powershell
+```bash
 cargo fmt --all -- --check
 cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
 ```
 
-```powershell
-cd apps\desktop
-npm.cmd run build
+```bash
+cd apps/desktop
+npm run build
 ```
 
-CI runs the same checks on Windows (Rust formatting, Clippy with warnings denied, workspace tests, and frontend type-check + production build).
+CI runs Rust formatting, Clippy with warnings denied, and workspace tests on Windows and Ubuntu 22.04, plus the frontend type-check and production build on Windows.
 
 ### Release build
 
-```powershell
-cd apps\desktop
-npm.cmd run build:electron
+```bash
+cd apps/desktop
+npm run build:electron
 ```
 
-This type-checks and bundles the frontend into `dist\`, builds `target\release\trace-app.exe`, and packages a per-user NSIS installer at `apps\desktop\release\Trace-<version>-Setup.exe` plus an unpacked app in `apps\desktop\release\win-unpacked\Trace.exe`. Build outputs (`target\`, `dist\`, `release\`) are git-ignored.
+This type-checks and bundles the frontend into `dist/`, builds the Rust server for the host platform, and packages the desktop app:
+
+- **Windows:** a per-user NSIS installer at `apps/desktop/release/Trace-<version>-Setup.exe` plus `apps/desktop/release/win-unpacked/Trace.exe`.
+- **Linux:** an AppImage and a `.deb` at `apps/desktop/release/Trace-<version>-Linux-x86_64.AppImage` and `Trace-<version>-Linux-amd64.deb`, plus `apps/desktop/release/linux-unpacked/`.
+
+The [Release workflow](.github/workflows/release.yml) builds both platforms from the same tag on GitHub Actions, verifies the Linux packages, writes `SHA256SUMS.txt`, and uploads the assets to the GitHub release. Build outputs (`target/`, `dist/`, `release/`) are git-ignored.
 
 ## Tests
 
-`cargo test --workspace` runs 77 tests:
+`cargo test --workspace` runs 77 tests on Windows and 78 on Linux (the extra test checks Linux key-file permissions and deletion):
 
 | Crate | Coverage highlights |
 | --- | --- |
@@ -220,7 +243,7 @@ This type-checks and bundles the frontend into `dist\`, builds `target\release\t
 | `trace-providers` | Embedded catalog stats (639 sites, 56 priority, 17 categories), retired-site/category exclusions, custom provider merge and validation |
 | `trace-search` | Unconfigured setup message, sanitization, rate-limit reporting, engine fallback |
 | `trace-report` | CSV BOM and formula neutralization, HTML escaping and safe hrefs, JSON export |
-| `trace-security` | DPAPI round-trip, tampered/invalid file rejection |
+| `trace-security` | Windows DPAPI / Linux ChaCha20-Poly1305 round-trip, Linux key-file permissions and deletion, tampered/invalid file rejection |
 | `trace-storage` | History filters/sort with escaped LIKE wildcards, delete all, cache TTL/prune, settings/health/usage/dashboard, interrupted-scan recovery, incremental partial-save append, v1→v2 migration with backup |
 
 ## Project structure
@@ -234,13 +257,13 @@ crates/
   trace-search/                Brave / Serper / Tavily / SearXNG clients, fallback, rate-limit reporting
   trace-storage/               SQLite schema v2, cache, settings, v1 migration + backup
   trace-report/                JSON / CSV / HTML renderers with escaping and formula protection
-  trace-security/              Windows DPAPI credential protection
+  trace-security/              Platform credential protection (Windows DPAPI, Linux ChaCha20-Poly1305)
 apps/desktop/                  Electron desktop app
   electron/                    Main process (window, trace:// protocol, server lifecycle) + sandboxed preload
   scripts/                     Dev runner (Rust debug build + Vite + Electron)
   server/                      Rust local HTTP + WebSocket server binary (trace-app, Axum)
   src/                         React 19 + TypeScript + Glisse UI (presentation only)
-  electron-builder.config.cjs  NSIS packaging config
+  electron-builder.config.cjs  NSIS, AppImage, and .deb packaging config
 data/sites.json                Runtime catalog (639 sites), embedded at compile time
 docs/screenshots/              Curated dark/English UI screenshots
 README.fa.md                   Persian README
@@ -257,7 +280,9 @@ The frontend reaches all functionality through 19 typed commands: `health`, `cat
 - Some sites (for example Instagram, Facebook, Threads, LinkedIn, Reddit, Medium, and npm) gate anonymous traffic. Trace reports those as `blocked` rather than guessing, and pauses further checks to a host after a refusal or rate limit. A JavaScript-only shell without public profile metadata is reported as blocked/unknown, not as a confirmed account.
 - A `found` result is evidence, not proof of identity. Always open the profile and verify it manually.
 - Results drift as sites change their markup and behavior; the catalog and custom-provider overrides are meant to be maintained. The upstream WhatsMyName dataset was archived in November 2026, so catalog fixes and additions are maintained in this repository.
-- The v0.2.0 installer targets Windows x64 only and is not code-signed.
+- The v0.2.1 Windows installer and Linux packages are **not code-signed or GPG-signed**. Verify their SHA-256 checksums against `SHA256SUMS.txt` before running or installing them.
+- Linux packages are built on Ubuntu 22.04 x86_64. CI checks the package layout and runs the bundled server from each package, but the desktop UI is not tested on every Linux distribution or desktop environment. Some systems may need FUSE 2 (`libfuse2`) for the AppImage, or `APPIMAGE_EXTRACT_AND_RUN=1`.
+- Credential encryption protects data at rest from other local users; it does not protect against malware or processes running as your user (or root).
 - Web search is optional and depends on your own provider credentials or SearXNG instance; quotas, coverage, and results belong to that provider.
 - Rate limits and bot protection are respected, not circumvented.
 
@@ -269,7 +294,7 @@ Yes. The source code is MIT-licensed, the site catalog is CC BY-SA 4.0, and ther
 
 ### Does Trace need Python or Node.js?
 
-Not at runtime. The installed Windows app bundles the Rust backend and Electron's Chromium runtime. Building from source needs Rust and Node.js.
+Not at runtime. The installed Windows and Linux apps bundle the Rust backend and Electron's Chromium runtime. Building from source needs Rust and Node.js.
 
 ### Can Trace access private accounts or bypass CAPTCHA?
 
@@ -285,15 +310,19 @@ No. It is evidence that a public page matches the username, with a confidence sc
 
 ### Is there a macOS or Linux build?
 
-No. v0.2.0 ships a Windows 10/11 x64 build only.
+Linux x86_64 is supported starting with v0.2.1 (AppImage and `.deb` packages), alongside Windows 10/11 x64. macOS is not supported.
 
 ### Why does Windows warn about the installer?
 
-The v0.2.0 installer is not code-signed yet. Verify its SHA-256 checksum against the value in [Installation](#installation) and the release's `SHA256SUMS.txt` before running it.
+The v0.2.1 installer is not code-signed. Verify its SHA-256 checksum against `SHA256SUMS.txt` before running it.
+
+### Are the Linux packages signed?
+
+No. The AppImage and `.deb` packages are unsigned and are not distributed through a signed APT repository. Verify their SHA-256 checksums against `SHA256SUMS.txt` before running or installing them.
 
 ## Related projects
 
-Trace is not the only username-search tool. For CLI-first workflows or different coverage, see [Sherlock](https://github.com/sherlock-project/sherlock), [Maigret](https://github.com/soxoj/maigret), [Blackbird](https://github.com/antoniaci/blackbird), [gosearch](https://github.com/ibnaleem/gosearch), and the [WhatsMyName](https://github.com/WebBreacher/WhatsMyName) dataset. Trace focuses on a Windows desktop GUI, evidence-first result statuses, local history, and optional web-mention search.
+Trace is not the only username-search tool. For CLI-first workflows or different coverage, see [Sherlock](https://github.com/sherlock-project/sherlock), [Maigret](https://github.com/soxoj/maigret), [Blackbird](https://github.com/antoniaci/blackbird), [gosearch](https://github.com/ibnaleem/gosearch), and the [WhatsMyName](https://github.com/WebBreacher/WhatsMyName) dataset. Trace focuses on a desktop GUI for Windows and Linux, evidence-first result statuses, local history, and optional web-mention search.
 
 ## Contributing
 

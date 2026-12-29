@@ -1,0 +1,254 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Git ref to build (for example main or refs/tags/v0.2.1)"
+        required: true
+        default: "main"
+      publish:
+        description: "Publish assets to the GitHub release for a version tag ref"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ inputs.ref || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build packages - ${{ matrix.platform }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: windows
+            os: windows-latest
+          - platform: linux
+            os: ubuntu-22.04
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@v2
+        with:
+          key: release-${{ matrix.platform }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: apps/desktop/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: apps/desktop
+        run: npm ci
+
+      - name: Install Linux packaging tools
+        if: matrix.platform == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends fakeroot libarchive-tools
+
+      - name: Build desktop packages
+        working-directory: apps/desktop
+        run: npm run build:electron
+
+      - name: Verify Linux packages
+        if: matrix.platform == 'linux'
+        working-directory: apps/desktop
+        shell: bash
+        run: |
+          set -euo pipefail
+          ls -lh release
+
+          smoke_server() {
+            local binary="$1"
+            local work log fifo pid port base loaded
+            work="$(mktemp -d)"
+            log="$work/server.log"
+            fifo="$work/server.stdin"
+            mkfifo "$fifo"
+            # The server exits when its stdin reaches EOF (so it dies with
+            # Electron). Keep the write end open for the duration of the test.
+            exec 3<>"$fifo"
+            TRACE_LOCAL_DATA_DIR="$work/local" \
+            TRACE_ROAMING_DATA_DIR="$work/roaming" \
+            TRACE_SERVER_TOKEN="ci-smoke-token" \
+              "$binary" <"$fifo" 3>&- >"$log" 2>&1 &
+            pid=$!
+            port=""
+            for _ in $(seq 1 100); do
+              port="$(sed -n 's/^TRACE_PORT:\([0-9][0-9]*\).*/\1/p' "$log" | head -n 1 || true)"
+              [ -n "$port" ] && break
+              if ! kill -0 "$pid" 2>/dev/null; then
+                cat "$log"
+                exec 3>&-
+                return 1
+              fi
+              sleep 0.1
+            done
+            if [ -z "$port" ]; then
+              cat "$log"
+              kill "$pid" 2>/dev/null || true
+              wait "$pid" 2>/dev/null || true
+              exec 3>&-
+              return 1
+            fi
+            base="http://127.0.0.1:$port"
+            curl -fsS -X POST \
+              -H "X-Trace-Token: ci-smoke-token" \
+              -H "Content-Type: application/json" \
+              -d '{}' \
+              "$base/health"
+            echo
+            # Exercise Linux credential encryption end to end.
+            curl -fsS -X POST \
+              -H "X-Trace-Token: ci-smoke-token" \
+              -H "Content-Type: application/json" \
+              -d '{"credentials":{"brave_api_key":"ci-smoke-brave","serper_api_key":"","tavily_api_key":"","searxng_url":""}}' \
+              "$base/save_credentials" >/dev/null
+            test -f "$work/roaming/secrets.dat"
+            test -f "$work/roaming/secrets.key"
+            test "$(stat -c '%a' "$work/roaming/secrets.key")" = "600"
+            if grep -q 'ci-smoke-brave' "$work/roaming/secrets.dat"; then
+              echo "plaintext credential found in secrets.dat" >&2
+              kill "$pid" 2>/dev/null || true
+              exec 3>&-
+              return 1
+            fi
+            loaded="$(curl -fsS -X POST \
+              -H "X-Trace-Token: ci-smoke-token" \
+              -H "Content-Type: application/json" \
+              -d '{}' \
+              "$base/load_credentials")"
+            printf '%s' "$loaded" | grep -q '"brave_api_key":"ci-smoke-brave"'
+            curl -fsS -X POST \
+              -H "X-Trace-Token: ci-smoke-token" \
+              -H "Content-Type: application/json" \
+              -d '{"credentials":{}}' \
+              "$base/save_credentials" >/dev/null
+            test ! -e "$work/roaming/secrets.dat"
+            test ! -e "$work/roaming/secrets.key"
+            curl -fsS -X POST \
+              -H "X-Trace-Token: ci-smoke-token" \
+              -H "Content-Type: application/json" \
+              -d '{}' \
+              "$base/shutdown" >/dev/null
+            wait "$pid"
+            exec 3>&-
+            rm -rf "$work"
+          }
+
+          test -x release/linux-unpacked/resources/trace-app
+          test -x release/linux-unpacked/trace
+          test -f release/linux-unpacked/resources/icon.png
+          smoke_server release/linux-unpacked/resources/trace-app
+
+          shopt -s nullglob
+          appimages=(release/Trace-*-Linux-x86_64.AppImage)
+          debs=(release/Trace-*-Linux-amd64.deb)
+          test "${#appimages[@]}" -eq 1
+          test "${#debs[@]}" -eq 1
+
+          appimage="$(pwd)/${appimages[0]}"
+          test -x "$appimage"
+          work="$(mktemp -d)"
+          (cd "$work" && "$appimage" --appimage-extract >/dev/null)
+          test -x "$work/squashfs-root/resources/trace-app"
+          test -f "$work/squashfs-root/resources/icon.png"
+          find "$work/squashfs-root" -maxdepth 1 -name '*.desktop' | grep -q .
+          smoke_server "$work/squashfs-root/resources/trace-app"
+          rm -rf "$work"
+
+          dpkg-deb -I "${debs[0]}"
+          work="$(mktemp -d)"
+          dpkg-deb -x "${debs[0]}" "$work"
+          server="$(find "$work" -type f -name trace-app -print -quit)"
+          test -n "$server"
+          test -x "$server"
+          desktop="$(find "$work" -type f -name '*.desktop' -print -quit)"
+          test -n "$desktop"
+          grep -q '^Exec=' "$desktop"
+          smoke_server "$server"
+          rm -rf "$work"
+
+      - name: Upload Windows packages
+        if: matrix.platform == 'windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: trace-windows-packages
+          path: apps/desktop/release/*.exe
+          if-no-files-found: error
+
+      - name: Upload Linux packages
+        if: matrix.platform == 'linux'
+        uses: actions/upload-artifact@v4
+        with:
+          name: trace-linux-packages
+          path: |
+            apps/desktop/release/*.AppImage
+            apps/desktop/release/*.deb
+          if-no-files-found: error
+
+  publish:
+    name: Publish GitHub release
+    needs: build
+    if: >-
+      (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) ||
+      (github.event_name == 'workflow_dispatch' && inputs.publish)
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+
+      - name: Download packages
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Generate checksums
+        working-directory: dist
+        run: |
+          set -euo pipefail
+          ls -lh
+          sha256sum Trace-* > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Create or update release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REF: ${{ inputs.ref || github.ref }}
+        run: |
+          set -euo pipefail
+          case "$REF" in
+            refs/tags/v*) TAG="${REF#refs/tags/}" ;;
+            *)
+              echo "Publishing requires a version tag ref, got: $REF" >&2
+              exit 1
+              ;;
+          esac
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --verify-tag --title "Trace $TAG" --generate-notes
+          fi
+          gh release upload "$TAG" dist/* --clobber

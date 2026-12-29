@@ -1,10 +1,12 @@
 {
   "name": "trace-desktop",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Trace — local-first username footprint scanner",
   "license": "MIT",
   "author": "Trace contributors",
+  "homepage": "https://github.com/RohamMur4hy/trace-username-search",
+  "desktopName": "Trace.desktop",
   "type": "module",
   "main": "electron/main.cjs",
   "engines": {

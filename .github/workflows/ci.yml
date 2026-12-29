@@ -14,8 +14,12 @@ concurrency:
 
 jobs:
   rust:
-    name: Rust (fmt, clippy, test)
-    runs-on: windows-latest
+    name: Rust (fmt, clippy, test) - ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-22.04]
     steps:
       - uses: actions/checkout@v7
 

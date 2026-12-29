@@ -4,23 +4,23 @@
 
 # Trace
 
-### جستجوی نام کاربری و اسکنر ردپای دیجیتال برای ویندوز
+### جستجوی نام کاربری و اسکنر ردپای دیجیتال برای ویندوز و لینوکس
 
 <div align="center" dir="ltr">
 
 [![CI](https://github.com/RohamMur4hy/trace-username-search/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/RohamMur4hy/trace-username-search/actions/workflows/ci.yml)
 [![Latest release](https://img.shields.io/github/v/release/RohamMur4hy/trace-username-search?display_name=tag&style=flat-square)](https://github.com/RohamMur4hy/trace-username-search/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
-[![Platform: Windows x64](https://img.shields.io/badge/platform-Windows%20x64-0078D4?style=flat-square)](https://github.com/RohamMur4hy/trace-username-search/releases)
+[![Platform: Windows & Linux x64](https://img.shields.io/badge/platform-Windows%20%26%20Linux%20x64-0078D4?style=flat-square)](https://github.com/RohamMur4hy/trace-username-search/releases)
 ![Stack: Rust + Electron + React](https://img.shields.io/badge/stack-Rust%20%2B%20Electron%20%2B%20React-1f2328?style=flat-square)
 
 </div>
 
-[**دانلود Trace 0.2.0 برای ویندوز**](https://github.com/RohamMur4hy/trace-username-search/releases/download/v0.2.0/Trace-0.2.0-Setup.exe) · [ویژگی‌ها](#features) · [تصاویر](#screenshots) · [نصب](#install) · [نحوهٔ کار](#how-it-works) · [ساخت از سورس](#build) · [پرسش‌های متداول](#faq)
+[**دانلود Trace 0.2.1**](https://github.com/RohamMur4hy/trace-username-search/releases/tag/v0.2.1) · [ویژگی‌ها](#features) · [تصاویر](#screenshots) · [نصب](#install) · [نحوهٔ کار](#how-it-works) · [ساخت از سورس](#build) · [پرسش‌های متداول](#faq)
 
-Trace یک **جستجوی نام کاربری** و **اسکنر ردپای دیجیتال** متن‌باز و محلی‌محور (Local-first) برای ویندوز است. نام کاربری عمومی را وارد می‌کنید تا Trace تا **۶۳۹ سایت عمومی** را برای پروفایل‌های منطبق بررسی کند و در صورت تمایل، وب را هم از طریق Brave، Serper، Tavily یا SearXNG برای اشاره‌های مرتبط جستجو کند. هر نتیجه شواهد، امتیاز اطمینان و وضعیت مشخصی دارد — `found`، `possible`، `blocked`، `not_found` یا `error` — تا تشخیص پروفایل واقعی از دیوار ورود یا مثبت کاذب ساده‌تر باشد.
+Trace یک **جستجوی نام کاربری** و **اسکنر ردپای دیجیتال** متن‌باز و محلی‌محور (Local-first) برای ویندوز و لینوکس است. نام کاربری عمومی را وارد می‌کنید تا Trace تا **۶۳۹ سایت عمومی** را برای پروفایل‌های منطبق بررسی کند و در صورت تمایل، وب را هم از طریق Brave، Serper، Tavily یا SearXNG برای اشاره‌های مرتبط جستجو کند. هر نتیجه شواهد، امتیاز اطمینان و وضعیت مشخصی دارد — `found`، `possible`، `blocked`، `not_found` یا `error` — تا تشخیص پروفایل واقعی از دیوار ورود یا مثبت کاذب ساده‌تر باشد.
 
-برنامهٔ دسکتاپ ترکیبی از پوستهٔ **Electron** و رابط **React 19 + TypeScript** با موتور **Rust** و سرور محلی Axum است. همه‌چیز روی `127.0.0.1` اجرا می‌شود، تاریخچهٔ اسکن در SQLite محلی می‌ماند، اعتبارنامه‌های اختیاری جستجو با Windows DPAPI رمزنگاری می‌شوند و برنامهٔ نصب‌شده به Python، Node.js یا WebView2 نیاز ندارد.
+برنامهٔ دسکتاپ ترکیبی از پوستهٔ **Electron** و رابط **React 19 + TypeScript** با موتور **Rust** و سرور محلی Axum است. همه‌چیز روی `127.0.0.1` اجرا می‌شود، تاریخچهٔ اسکن در SQLite محلی می‌ماند، اعتبارنامه‌های اختیاری جستجو در حالت سکون رمزنگاری می‌شوند (در ویندوز با Windows DPAPI و در لینوکس با ChaCha20-Poly1305) و برنامهٔ نصب‌شده به Python، Node.js یا WebView2 نیاز ندارد.
 
 > **فقط صفحه‌های عمومی.** Trace وارد حساب نمی‌شود، کوکی نگه نمی‌دارد، CAPTCHA یا محافظت رباتیک را دور نمی‌زند و به داده‌های خصوصی دسترسی ندارد. فقط برای حساب‌های خودتان، با رضایت، یا برای پژوهش قانونی استفاده کنید و شرایط استفادهٔ هر سایت را رعایت کنید.
 
@@ -32,7 +32,7 @@ Trace یک **جستجوی نام کاربری** و **اسکنر ردپای دی�
 
 | مورد | جزئیات |
 | --- | --- |
-| **پلتفرم** | ویندوز ۱۰/۱۱ نسخهٔ x64 · نصب‌کنندهٔ دسکتاپ NSIS · نصب برای کاربر جاری |
+| **پلتفرم** | ویندوز ۱۰/۱۱ نسخهٔ x64 (نصب‌کنندهٔ NSIS، نصب برای کاربر جاری) · لینوکس x86_64 (بسته‌های AppImage و `.deb`) |
 | **کاتالوگ** | ۶۳۹ سایت عمومی · ۵۶ سایت اولویت‌دار · ۱۷ دسته (برگرفته از WhatsMyName + موارد گزینش‌شده) |
 | **حالت‌های اسکن** | Quick (۵۶ سایت اولویت‌دار) · Standard (۶۳۹ سایت) · Deep (۶۳۹ سایت + تلاش مجدد خطاها + پرسش‌های بیشتر جستجوی وب در صورت فعال بودن) |
 | **جستجوی وب** | اختیاری: Brave، Serper، Tavily یا SearXNG شخصی؛ به‌صورت پیش‌فرض خاموش |
@@ -80,24 +80,41 @@ Trace یک **جستجوی نام کاربری** و **اسکنر ردپای دی�
 
 ### دانلود نصب‌کنندهٔ ویندوز
 
-1. فایل **[Trace-0.2.0-Setup.exe](https://github.com/RohamMur4hy/trace-username-search/releases/download/v0.2.0/Trace-0.2.0-Setup.exe)** را از [نسخهٔ v0.2.0](https://github.com/RohamMur4hy/trace-username-search/releases/tag/v0.2.0) دانلود کنید (حدود ۱۱۰ مگابایت).
-2. هش SHA-256 آن را بررسی کنید (همچنین به‌صورت فایل [`SHA256SUMS.txt`](https://github.com/RohamMur4hy/trace-username-search/releases/download/v0.2.0/SHA256SUMS.txt) در انتشار قرار دارد):
+1. فایل **[Trace-0.2.1-Setup.exe](https://github.com/RohamMur4hy/trace-username-search/releases/download/v0.2.1/Trace-0.2.1-Setup.exe)** را از [نسخهٔ v0.2.1](https://github.com/RohamMur4hy/trace-username-search/releases/tag/v0.2.1) دانلود کنید (حدود ۱۱۰ مگابایت).
+2. هش SHA-256 آن را با فایل [`SHA256SUMS.txt`](https://github.com/RohamMur4hy/trace-username-search/releases/download/v0.2.1/SHA256SUMS.txt) مقایسه کنید:
 
    ```powershell
-   Get-FileHash .\Trace-0.2.0-Setup.exe -Algorithm SHA256
+   Get-FileHash .\Trace-0.2.1-Setup.exe -Algorithm SHA256
    ```
 
-   هش مورد انتظار:
-
-   ```text
-   B8B104D4626B8B6EE43F505A489DEB2AD31C519FB225FC190470472B879C4304
-   ```
+   نتیجه را با خط مربوط در `SHA256SUMS.txt` مقایسه کنید؛ اگر یکی نبود، فایل را اجرا نکنید.
 
 3. نصب‌کننده را اجرا کنید و مراحل ویزارد NSIS را دنبال کنید. نصب برای کاربر جاری انجام می‌شود، امکان انتخاب مسیر را می‌دهد و میان‌برهای منوی Start و دسکتاپ را می‌سازد.
 
-نصب‌کنندهٔ نسخهٔ ۰.۲.۰ **امضای دیجیتال (Code Signing) ندارد**، بنابراین ممکن است Windows SmartScreen هشدار نشان دهد. پیش از انتخاب **More info → Run anyway** مطمئن شوید هش با مقدار بالا یکی است؛ اگر یکی نبود، فایل را اجرا نکنید.
+نصب‌کنندهٔ نسخهٔ ۰.۲.۱ **امضای دیجیتال (Code Signing) ندارد**، بنابراین ممکن است Windows SmartScreen هشدار نشان دهد. پیش از انتخاب **More info → Run anyway** مطمئن شوید هش با فایل `SHA256SUMS.txt` یکی است.
 
-**پیش‌نیازهای اجرا:** ویندوز ۱۰/۱۱ نسخهٔ x64. به Python، Node.js، Rust یا WebView2 نیاز نیست.
+### دانلود بسته‌های لینوکس
+
+برای نسخهٔ ۰.۲.۱ دو بستهٔ x86_64 منتشر می‌شود. هیچ‌کدام **امضا ندارند**؛ پیش از اجرا یا نصب، هش فایل دانلودشده را با [`SHA256SUMS.txt`](https://github.com/RohamMur4hy/trace-username-search/releases/download/v0.2.1/SHA256SUMS.txt) مقایسه کنید.
+
+- **AppImage (قابل حمل):** فایل [`Trace-0.2.1-Linux-x86_64.AppImage`](https://github.com/RohamMur4hy/trace-username-search/releases/download/v0.2.1/Trace-0.2.1-Linux-x86_64.AppImage) را دانلود کنید و سپس اجرا کنید:
+
+  ```bash
+  chmod +x Trace-0.2.1-Linux-x86_64.AppImage
+  ./Trace-0.2.1-Linux-x86_64.AppImage
+  ```
+
+  برخی توزیع‌ها برای اجرای AppImage به FUSE 2 (`libfuse2`) نیاز دارند. اگر FUSE در دسترس نبود، دستور `APPIMAGE_EXTRACT_AND_RUN=1 ./Trace-0.2.1-Linux-x86_64.AppImage` را اجرا کنید.
+
+- **بستهٔ Debian/Ubuntu:** فایل [`Trace-0.2.1-Linux-amd64.deb`](https://github.com/RohamMur4hy/trace-username-search/releases/download/v0.2.1/Trace-0.2.1-Linux-amd64.deb) را دانلود کنید و نصب کنید:
+
+  ```bash
+  sudo apt install ./Trace-0.2.1-Linux-amd64.deb
+  ```
+
+  این بسته Trace را در `/opt/Trace` نصب می‌کند، یک ورودی در منوی برنامه‌ها اضافه می‌کند و فرمان `trace` را در دسترس قرار می‌دهد. برای حذف: `sudo apt remove trace-desktop`.
+
+**پیش‌نیازهای اجرا:** ویندوز ۱۰/۱۱ نسخهٔ x64، یا لینوکس x86_64 با محیط دسکتاپ. بسته‌های لینوکس روی Ubuntu 22.04 ساخته می‌شوند: بستهٔ `.deb` برای Debian/Ubuntu است و AppImage برای سایر توزیع‌های x86_64 مبتنی بر glibc در نظر گرفته شده است. به Python، Node.js، Rust یا WebView2 نیازی نیست.
 
 ### شروع سریع
 
@@ -116,7 +133,7 @@ Trace یک **جستجوی نام کاربری** و **اسکنر ردپای دی�
 | Tavily | کلید API برای Tavily | کلید API |
 | SearXNG | آدرس نمونهٔ SearXNG (مثلاً `https://searx.example.org`) | نمونهٔ شخصی / سازگار |
 
-ارائه‌دهنده‌ها را در **Settings → Scanning & search → Web-search credentials** تنظیم کنید. اعتبارنامه‌ها در حالت سکون با Windows DPAPI (محدودهٔ کاربر جاری) در `%APPDATA%\Trace\secrets.dat` رمزنگاری می‌شوند و هرگز در پایگاه‌دادهٔ SQLite ذخیره نمی‌شوند؛ با پاک کردن آن‌ها این فایل حذف می‌شود. هنگام فعال بودن جستجوی وب، پرسش نام کاربری به ارائه‌دهندهٔ تنظیم‌شده فرستاده می‌شود. اسکن Standard یک پرسش نقل‌قول‌شده از نام کاربری می‌فرستد؛ اسکن Deep می‌تواند باقی بودجهٔ پرسش را صرف دنباله‌های `profile`، `contact` و `about` کند.
+ارائه‌دهنده‌ها را در **Settings → Scanning & search → Web-search credentials** تنظیم کنید. اعتبارنامه‌ها در حالت سکون رمزنگاری می‌شوند و هرگز در پایگاه‌دادهٔ SQLite ذخیره نمی‌شوند: در ویندوز با Windows DPAPI (محدودهٔ کاربر جاری) در `%APPDATA%\Trace\secrets.dat` و در لینوکس با ChaCha20-Poly1305 در `$XDG_CONFIG_HOME/Trace/secrets.dat` (پیش‌فرض `~/.config/Trace/secrets.dat`) همراه با کلید رمزنگاری هر کاربر در `secrets.key` (با دسترسی `0600`) در کنار آن. با پاک کردن اعتبارنامه‌ها فایل رمزنگاری‌شده و در لینوکس فایل کلید حذف می‌شوند. هنگام فعال بودن جستجوی وب، پرسش نام کاربری به ارائه‌دهندهٔ تنظیم‌شده فرستاده می‌شود. اسکن Standard یک پرسش نقل‌قول‌شده از نام کاربری می‌فرستد؛ اسکن Deep می‌تواند باقی بودجهٔ پرسش را صرف دنباله‌های `profile`، `contact` و `about` کند.
 
 ### تنظیمات
 
@@ -124,8 +141,8 @@ Trace یک **جستجوی نام کاربری** و **اسکنر ردپای دی�
 
 - پیش‌فرض‌های موتور برای اسکن‌های جدید — هم‌زمانی درخواست‌ها، مهلت هر درخواست، مهلت کل اسکن و سقف پرسش‌های جستجوی وب در هر اسکن.
 - زبان رابط (فارسی/انگلیسی) و ظاهر تیره/روشن.
-- اعتبارنامه‌های رمزنگاری‌شده با DPAPI برای Brave، Serper، Tavily و SearXNG.
-- ارائه‌دهنده‌های سفارشی به‌صورت JSON — آرایه‌ای از شیءهای سایت یا `{ "sites": [...] }`. `id` یکسان یک سایت داخلی را بازنویسی می‌کند؛ ارائه‌دهنده‌های سفارشی در `%APPDATA%\Trace\providers.json` ذخیره می‌شوند.
+- اعتبارنامه‌های رمزنگاری‌شده با محافظت پلتفرم برای Brave، Serper، Tavily و SearXNG (در ویندوز Windows DPAPI؛ در لینوکس ChaCha20-Poly1305 با فایل کلید `0600`).
+- ارائه‌دهنده‌های سفارشی به‌صورت JSON — آرایه‌ای از شیءهای سایت یا `{ "sites": [...] }`. `id` یکسان یک سایت داخلی را بازنویسی می‌کند؛ ارائه‌دهنده‌های سفارشی در پوشهٔ تنظیمات کاربر ذخیره می‌شوند (`%APPDATA%\Trace\providers.json` در ویندوز، `$XDG_CONFIG_HOME/Trace/providers.json` یا `~/.config/Trace/providers.json` در لینوکس).
 - سامانه و داده‌ها — محل پایگاه‌داده، آمار و هرس کش منقضی‌شده.
 
 <a id="how-it-works"></a>
@@ -153,20 +170,21 @@ Trace یک **جستجوی نام کاربری** و **اسکنر ردپای دی�
 
 - **جریان دادهٔ محلی‌محور.** تاریخچهٔ اسکن، بررسی‌های کش‌شده، مبناها، تنظیمات و نتایج وب روی دستگاه خودتان می‌مانند. اسکن نام کاربری را فقط به سایت‌های عمومی در حال بررسی می‌فرستد؛ اگر جستجوی وب فعال باشد، پرسش به ارائه‌دهندهٔ جستجوی تنظیم‌شده هم فرستاده می‌شود.
 - **بدون تلمتری و به‌روزرسان خودکار.** Trace هیچ تحلیل، گزارش خطای خودکار، ردیابی یا سرویس به‌روزرسانی پس‌زمینه‌ای ندارد.
-- **محافظت از اعتبارنامه‌ها.** اعتبارنامه‌های اختیاری جستجو با Windows DPAPI برای کاربر جاری رمزنگاری می‌شوند، بیرون از پایگاه‌دادهٔ SQLite نگهداری می‌شوند و با پاک کردن حذف می‌شوند.
+- **محافظت از اعتبارنامه‌ها.** اعتبارنامه‌های اختیاری جستجو بیرون از پایگاه‌دادهٔ SQLite نگهداری می‌شوند و با پاک کردن حذف می‌شوند. در ویندوز با Windows DPAPI برای کاربر جاری رمزنگاری می‌شوند؛ در لینوکس با ChaCha20-Poly1305 و یک فایل کلید تصادفی برای هر کاربر (`secrets.key` با دسترسی `0600`) در پوشهٔ تنظیمات. این محافظت، اعتبارنامه‌ها را در حالت سکون از سایر کاربران محلی و دسترسی تصادفی محافظت می‌کند، نه از بدافزار یا فرایندهایی که با حساب کاربری شما (یا root) اجرا می‌شوند.
 - **امن‌سازی سرور محلی.** سرور Axum در Rust فقط روی `127.0.0.1` و پورت تصادفی تعیین‌شده توسط سیستم‌عامل گوش می‌دهد. Electron یک توکن تصادفی ۲۵۶ بیتی برای هر اجرا از طریق `TRACE_SERVER_TOKEN` می‌فرستد؛ درخواست‌های HTTP به `X-Trace-Token` و اتصال‌های WebSocket به `?token=` نیاز دارند. CORS به مبدأ برنامه (`trace://app`) و مبدأ Vite محلی محدود شده است. `/shutdown` سرور را هنگام خروج برنامه متوقف می‌کند.
 - **امن‌سازی پوستهٔ دسکتاپ.** پنجره‌های بسته‌بندی‌شده از `contextIsolation`، `sandbox: true`، بدون یکپارچگی Node، CSP سخت‌گیرانه، رد درخواست‌های مجوز، محدودیت ناوبری/باز کردن پنجره، پروتکل ممتاز `trace://app` و غیرفعال بودن DevTools استفاده می‌کنند. پیوندهای خارجی فقط برای پروتکل‌های `http:`، `https:`، `mailto:` و `tel:` در مرورگر سیستم باز می‌شوند.
 - **گزارش‌ها.** خروجی CSV پیشوندهای فرمول صفحه‌گسترده را خنثی می‌کند؛ گزارش‌های HTML خودبسنده و escape‌شده‌اند.
 
 ### محل داده‌ها
 
-| مسیر | کاربرد |
-| --- | --- |
-| `%LOCALAPPDATA%\Trace\trace.db` | تاریخچهٔ اسکن، نتایج نرمال‌شده، نتایج وب، کش، سلامت ارائه‌دهنده، تنظیمات و مصرف جستجو (SQLite، اسکیمای v2). |
-| `%LOCALAPPDATA%\Trace\backups\trace-pre-v2-<timestamp>.db` | پشتیبان خودکار اسکیمای قدیمی پیش از نخستین مهاجرت v1→v2. |
-| `%APPDATA%\Trace\secrets.dat` | اعتبارنامه‌های اختیاری جستجو، رمزنگاری‌شده با Windows DPAPI (محدودهٔ کاربر جاری). هنگام پاک کردن اعتبارنامه‌ها حذف می‌شود. |
-| `%APPDATA%\Trace\providers.json` | کاتالوگ سفارشی اختیاری تعریف‌شده توسط کاربر. هنگام پاک کردن ارائه‌دهنده‌های سفارشی حذف می‌شود. |
-| `%LOCALAPPDATA%\Trace\electron\` | پروفایل Electron/Chromium، کش و وضعیت پنجرهٔ پوستهٔ دسکتاپ. |
+| مسیر ویندوز | مسیر لینوکس | کاربرد |
+| --- | --- | --- |
+| `%LOCALAPPDATA%\Trace\trace.db` | `$XDG_DATA_HOME/Trace/trace.db` (`~/.local/share/Trace/trace.db`) | تاریخچهٔ اسکن، نتایج نرمال‌شده، نتایج وب، کش، سلامت ارائه‌دهنده، تنظیمات و مصرف جستجو (SQLite، اسکیمای v2). |
+| `%LOCALAPPDATA%\Trace\backups\trace-pre-v2-<timestamp>.db` | `$XDG_DATA_HOME/Trace/backups/trace-pre-v2-<timestamp>.db` | پشتیبان خودکار اسکیمای قدیمی پیش از نخستین مهاجرت v1→v2. |
+| `%APPDATA%\Trace\secrets.dat` | `$XDG_CONFIG_HOME/Trace/secrets.dat` (`~/.config/Trace/secrets.dat`) | اعتبارنامه‌های اختیاری جستجو: Windows DPAPI (محدودهٔ کاربر جاری) یا ChaCha20-Poly1305 در لینوکس. هنگام پاک کردن اعتبارنامه‌ها حذف می‌شود. |
+| — | `$XDG_CONFIG_HOME/Trace/secrets.key` (`~/.config/Trace/secrets.key`) | کلید رمزنگاری ۳۲ بایتی هر کاربر در لینوکس (دسترسی `0600`). هنگام پاک کردن اعتبارنامه‌ها حذف می‌شود. |
+| `%APPDATA%\Trace\providers.json` | `$XDG_CONFIG_HOME/Trace/providers.json` (`~/.config/Trace/providers.json`) | کاتالوگ سفارشی اختیاری تعریف‌شده توسط کاربر. هنگام پاک کردن ارائه‌دهنده‌های سفارشی حذف می‌شود. |
+| `%LOCALAPPDATA%\Trace\electron\` | `$XDG_DATA_HOME/Trace/electron/` (`~/.local/share/Trace/electron/`) | پروفایل Electron/Chromium، کش و وضعیت پنجرهٔ پوستهٔ دسکتاپ. |
 
 اگر پایگاه‌دادهٔ قدیمی `trace.db` نسخهٔ ۱ وجود داشته باشد، Trace یک پشتیبان زمان‌دار می‌سازد، اسکیما را در همان‌جا به نسخهٔ ۲ مهاجرت می‌دهد، ردیف‌های اسکن/تنظیمات/کش قدیمی را وارد می‌کند و اسکن‌هایی را که هنگام اجرای قبلی فعال بوده‌اند `interrupted` علامت می‌زند. متغیرهای محیطی قدیمی مانند `TRACE_*` و `BRAVE_API_KEY` دیگر خوانده نمی‌شوند؛ اعتبارنامه‌ها و پیش‌فرض‌ها را از **Settings** مدیریت کنید.
 
@@ -180,50 +198,55 @@ Trace یک **جستجوی نام کاربری** و **اسکنر ردپای دی�
 
 ### پیش‌نیازها
 
-- ویندوز ۱۰/۱۱ نسخهٔ x64 به‌همراه MSVC Build Tools
+- ویندوز ۱۰/۱۱ نسخهٔ x64 به‌همراه MSVC Build Tools، **یا** لینوکس x86_64 با زنجیره‌ابزار C (مثلاً `build-essential` در Ubuntu/Debian) و ابزارهای بسته‌بندی (`dpkg` و `fakeroot`) برای ساخت `.deb`
 - Rust پایدار با `rustfmt` و `clippy` (تست‌شده با Rust 1.100.1)
 - Node.js نسخهٔ ۲۰ به بالا و npm (تست‌شده با Node.js 24)
 - به محیط مجازی Python یا بسته‌های pip نیازی نیست
 
 ### توسعه
 
-```powershell
-cd apps\desktop
-npm.cmd install
-npm.cmd run dev:electron
+```bash
+cd apps/desktop
+npm install
+npm run dev:electron
 ```
 
-دستور `dev:electron` سرور دیباگ Rust را می‌سازد (`cargo build -p trace-app`)، سرور توسعهٔ Vite را روی `http://127.0.0.1:1420` اجرا می‌کند و Electron را به آن وصل می‌کند.
+در Windows PowerShell اگر `npm.ps1` توسط Execution Policy مسدود شد، از `npm.cmd` استفاده کنید. دستور `dev:electron` سرور دیباگ Rust را می‌سازد (`cargo build -p trace-app`)، سرور توسعهٔ Vite را روی `http://127.0.0.1:1420` اجرا می‌کند و Electron را به آن وصل می‌کند.
 
 ### بررسی‌ها
 
 این دستورها را از ریشهٔ مخزن (مگر جایی که ذکر شده) اجرا کنید:
 
-```powershell
+```bash
 cargo fmt --all -- --check
 cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
 ```
 
-```powershell
-cd apps\desktop
-npm.cmd run build
+```bash
+cd apps/desktop
+npm run build
 ```
 
-CI همین بررسی‌ها را روی ویندوز اجرا می‌کند (فرمت Rust، Clippy با هشدارها به‌عنوان خطا، تست‌های فضای کاری و بررسی نوع + بیلد تولیدی فرانت‌اند).
+CI بررسی فرمت Rust، Clippy با هشدارها به‌عنوان خطا و تست‌های فضای کاری را روی ویندوز و Ubuntu 22.04 اجرا می‌کند و بررسی نوع و بیلد تولیدی فرانت‌اند را روی ویندوز انجام می‌دهد.
 
 ### ساخت نسخهٔ انتشار
 
-```powershell
-cd apps\desktop
-npm.cmd run build:electron
+```bash
+cd apps/desktop
+npm run build:electron
 ```
 
-این دستور نوع‌ها را بررسی و فرانت‌اند را در `dist\` باندل می‌کند، فایل `target\release\trace-app.exe` را می‌سازد و نصب‌کنندهٔ NSIS کاربری را در `apps\desktop\release\Trace-<version>-Setup.exe` به‌همراه نسخهٔ باز‌شده در `apps\desktop\release\win-unpacked\Trace.exe` می‌سازد. خروجی‌های بیلد (`target\`، `dist\`، `release\`) در گیت نادیده گرفته می‌شوند.
+این دستور نوع‌ها را بررسی و فرانت‌اند را در `dist/` باندل می‌کند، سرور Rust را برای پلتفرم میزبان می‌سازد و برنامهٔ دسکتاپ را بسته‌بندی می‌کند:
+
+- **ویندوز:** نصب‌کنندهٔ NSIS کاربری در `apps/desktop/release/Trace-<version>-Setup.exe` به‌همراه `apps/desktop/release/win-unpacked/Trace.exe`.
+- **لینوکس:** بسته‌های AppImage و `.deb` در `apps/desktop/release/Trace-<version>-Linux-x86_64.AppImage` و `Trace-<version>-Linux-amd64.deb` به‌همراه `apps/desktop/release/linux-unpacked/`.
+
+ورک‌فلوی [Release](.github/workflows/release.yml) هر دو پلتفرم را از همان تگ روی GitHub Actions می‌سازد، بسته‌های لینوکس را بررسی می‌کند، فایل `SHA256SUMS.txt` را می‌نویسد و فایل‌ها را به انتشار GitHub اضافه می‌کند. خروجی‌های بیلد (`target/`، `dist/`، `release/`) در گیت نادیده گرفته می‌شوند.
 
 ## تست‌ها
 
-`cargo test --workspace` تعداد ۷۷ تست را اجرا می‌کند:
+`cargo test --workspace` در ویندوز ۷۷ تست و در لینوکس ۷۸ تست اجرا می‌کند (تست اضافهٔ لینوکس دسترسی فایل کلید و حذف آن را بررسی می‌کند):
 
 | کریت | سرفصل‌های پوشش |
 | --- | --- |
@@ -232,7 +255,7 @@ npm.cmd run build:electron
 | `trace-providers` | آمار کاتالوگ جاسازی‌شده (۶۳۹ سایت، ۵۶ اولویت‌دار، ۱۷ دسته)، حذف سایت‌ها/دسته‌های بازنشسته، ادغام و اعتبارسنجی ارائه‌دهنده‌های سفارشی |
 | `trace-search` | پیام تنظیم‌نشده، پاک‌سازی، گزارش محدودیت نرخ، جایگزینی موتور |
 | `trace-report` | BOM و خنثی‌سازی فرمول CSV، escape امن HTML و href، خروجی JSON |
-| `trace-security` | رفت‌وبرگشت DPAPI، رد فایل دست‌کاری‌شده/نامعتبر |
+| `trace-security` | رفت‌وبرگشت Windows DPAPI / ChaCha20-Poly1305 در لینوکس، دسترسی و حذف فایل کلید لینوکس، رد فایل دست‌کاری‌شده/نامعتبر |
 | `trace-storage` | فیلتر/مرتب‌سازی تاریخچه با wildcardهای LIKE escape‌شده، حذف همه، TTL/هرس کش، تنظیمات/سلامت/مصرف/داشبورد، بازیابی اسکن interrupted، افزودن افزایشی نسخهٔ جزئی، مهاجرت v1→v2 با پشتیبان |
 
 ## ساختار پروژه
@@ -246,13 +269,13 @@ crates/
   trace-search/                کلاینت‌های Brave / Serper / Tavily / SearXNG، جایگزینی، گزارش محدودیت
   trace-storage/               SQLite اسکیمای v2، کش، تنظیمات، مهاجرت v1 + پشتیبان
   trace-report/                تولید گزارش JSON / CSV / HTML با escape و محافظت فرمول
-  trace-security/              محافظت اعتبارنامه‌ها با Windows DPAPI
+  trace-security/              محافظت اعتبارنامه‌ها بر اساس پلتفرم (Windows DPAPI، لینوکس ChaCha20-Poly1305)
 apps/desktop/                  برنامهٔ دسکتاپ Electron
   electron/                    فرایند اصلی (پنجره، پروتکل trace://، چرخهٔ عمر سرور) + preload سندباکس‌شده
   scripts/                     اجراکنندهٔ توسعه (بیلد دیباگ Rust + Vite + Electron)
   server/                      سرور محلی HTTP + WebSocket در Rust (trace-app، Axum)
   src/                         رابط React 19 + TypeScript + Glisse (فقط نمایش)
-  electron-builder.config.cjs  تنظیمات بسته‌بندی NSIS
+  electron-builder.config.cjs  تنظیمات بسته‌بندی NSIS، AppImage و .deb
 data/sites.json                کاتالوگ اجرایی (۶۳۹ سایت)، جاسازی‌شده هنگام کامپایل
 docs/screenshots/              تصاویر منتخب تیره/انگلیسی رابط کاربری
 README.fa.md                   همین راهنما به فارسی
@@ -269,7 +292,9 @@ README.fa.md                   همین راهنما به فارسی
 - برخی سایت‌ها (مثلاً Instagram، Facebook، Threads، LinkedIn، Reddit، Medium و npm) ترافیک ناشناس را محدود می‌کنند. Trace آن‌ها را `blocked` علامت می‌زند نه حدس، و پس از رد یا محدودیت، بررسی‌های بعدی آن میزبان را متوقف می‌کند. پوستهٔ فقط JavaScript بدون متادیتای عمومی نیز blocked/unknown گزارش می‌شود، نه حساب تأییدشده.
 - نتیجهٔ `found` یک شاهد است، نه اثبات هویت. همیشه پروفایل را باز کنید و دستی بررسی کنید.
 - نتایج با تغییر صفحات سایت‌ها تغییر می‌کنند؛ کاتالوگ و بازنویسی‌های ارائه‌دهندهٔ سفارشی برای نگهداری در نظر گرفته شده‌اند. مجموعه‌دادهٔ بالادستی WhatsMyName در نوامبر ۲۰۲۶ بایگانی شده است، بنابراین اصلاحات و افزوده‌های کاتالوگ در همین مخزن نگهداری می‌شوند.
-- نصب‌کنندهٔ نسخهٔ ۰.۲.۰ فقط برای ویندوز x64 است و امضای دیجیتال ندارد.
+- نصب‌کنندهٔ ویندوز و بسته‌های لینوکس نسخهٔ ۰.۲.۱ **امضای دیجیتال یا GPG ندارند**. پیش از اجرا یا نصب، هش SHA-256 آن‌ها را با `SHA256SUMS.txt` مقایسه کنید.
+- بسته‌های لینوکس روی Ubuntu 22.04 x86_64 ساخته می‌شوند. CI چیدمان بسته‌ها و اجرای سرور همراه هر بسته را بررسی می‌کند، اما رابط دسکتاپ روی همهٔ توزیع‌ها و محیط‌های دسکتاپ لینوکس آزمایش نشده است. برخی سیستم‌ها برای AppImage به FUSE 2 (`libfuse2`) یا `APPIMAGE_EXTRACT_AND_RUN=1` نیاز دارند.
+- رمزنگاری اعتبارنامه‌ها در حالت سکون از سایر کاربران محلی محافظت می‌کند، نه از بدافزار یا فرایندهایی که با حساب کاربری شما (یا root) اجرا می‌شوند.
 - جستجوی وب اختیاری است و به اعتبارنامه‌های ارائه‌دهنده یا نمونهٔ SearXNG خودتان وابسته است؛ سهمیه، پوشش و نتایج متعلق به همان ارائه‌دهنده است.
 - محدودیت‌های نرخ و محافظت رباتیک رعایت می‌شوند و دور زده نمی‌شوند.
 
@@ -283,7 +308,7 @@ README.fa.md                   همین راهنما به فارسی
 
 ### آیا Trace به Python یا Node.js نیاز دارد؟
 
-در زمان اجرا نه. برنامهٔ نصب‌شدهٔ ویندوز بک‌اند Rust و زمان اجرای Chromium را همراه Electron دارد. ساخت از سورس به Rust و Node.js نیاز دارد.
+در زمان اجرا نه. برنامهٔ نصب‌شدهٔ ویندوز و لینوکس بک‌اند Rust و زمان اجرای Chromium را همراه Electron دارد. ساخت از سورس به Rust و Node.js نیاز دارد.
 
 ### آیا Trace می‌تواند به حساب‌های خصوصی دسترسی پیدا کند یا CAPTCHA را دور بزند؟
 
@@ -299,15 +324,19 @@ README.fa.md                   همین راهنما به فارسی
 
 ### آیا نسخه‌ای برای macOS یا Linux وجود دارد؟
 
-نه. نسخهٔ ۰.۲.۰ فقط بیلد ویندوز ۱۰/۱۱ x64 را منتشر می‌کند.
+لینوکس x86_64 از نسخهٔ ۰.۲.۱ پشتیبانی می‌شود (بسته‌های AppImage و `.deb`) و در کنار آن ویندوز ۱۰/۱۱ x64 پشتیبانی می‌شود. macOS پشتیبانی نمی‌شود.
 
 ### چرا ویندوز دربارهٔ نصب‌کننده هشدار می‌دهد؟
 
-نصب‌کنندهٔ نسخهٔ ۰.۲.۰ هنوز امضای دیجیتال ندارد. پیش از اجرا، هش SHA-256 آن را با مقدار بخش [نصب](#install) و فایل `SHA256SUMS.txt` انتشار مقایسه کنید.
+نصب‌کنندهٔ نسخهٔ ۰.۲.۱ امضای دیجیتال ندارد. پیش از اجرا، هش SHA-256 آن را با فایل `SHA256SUMS.txt` مقایسه کنید.
+
+### آیا بسته‌های لینوکس امضا دارند؟
+
+نه. بسته‌های AppImage و `.deb` امضا ندارند و از طریق مخزن APT امضاشده توزیع نمی‌شوند. پیش از اجرا یا نصب، هش SHA-256 آن‌ها را با `SHA256SUMS.txt` مقایسه کنید.
 
 ## پروژه‌های مرتبط
 
-Trace تنها ابزار جستجوی نام کاربری نیست. برای گردش‌کارهای خط فرمان یا پوشش متفاوت، [Sherlock](https://github.com/sherlock-project/sherlock)، [Maigret](https://github.com/soxoj/maigret)، [Blackbird](https://github.com/antoniaci/blackbird)، [gosearch](https://github.com/ibnaleem/gosearch) و مجموعه‌دادهٔ [WhatsMyName](https://github.com/WebBreacher/WhatsMyName) را ببینید. تمرکز Trace روی رابط دسکتاپ ویندوز، وضعیت‌های شواهد‌محور، تاریخچهٔ محلی و جستجوی اختیاری اشاره‌های وب است.
+Trace تنها ابزار جستجوی نام کاربری نیست. برای گردش‌کارهای خط فرمان یا پوشش متفاوت، [Sherlock](https://github.com/sherlock-project/sherlock)، [Maigret](https://github.com/soxoj/maigret)، [Blackbird](https://github.com/antoniaci/blackbird)، [gosearch](https://github.com/ibnaleem/gosearch) و مجموعه‌دادهٔ [WhatsMyName](https://github.com/WebBreacher/WhatsMyName) را ببینید. تمرکز Trace روی رابط دسکتاپ برای ویندوز و لینوکس، وضعیت‌های شواهد‌محور، تاریخچهٔ محلی و جستجوی اختیاری اشاره‌های وب است.
 
 ## مشارکت
 
