@@ -23,19 +23,19 @@
   },
   "dependencies": {
     "@tanstack/react-virtual": "^3.15.4",
-    "framer-motion": "^12.23.12",
+    "framer-motion": "^15.0.3",
     "glisse": "^1.0.2",
-    "lucide-react": "^0.468.0",
+    "lucide-react": "^1.96.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
   },
   "devDependencies": {
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
-    "@vitejs/plugin-react": "^6.3.1",
-    "electron": "^42.11.18",
+    "@vitejs/plugin-react": "^6.4.0",
+    "electron": "^45.8.2",
     "electron-builder": "^26.18.0",
-    "typescript": "^5.7.2",
-    "vite": "^8.4.4"
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
   }
 }
